@@ -1,6 +1,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    // ELEMENTS
     const welcomeView = document.getElementById('welcome-view');
     const introView = document.getElementById('intro-view');
     const quizView = document.getElementById('quiz-view');
@@ -27,6 +28,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const accuracy = document.getElementById('accuracy');
     const resultMessage = document.getElementById('result-message');
 
+    // CHECK HTML ELEMENTS
+    const requiredElements = {
+        welcomeView,
+        introView,
+        quizView,
+        resultsView,
+        startButton,
+        beginButton,
+        nextButton,
+        restartButton,
+        pokemonImg,
+        pokemonName,
+        optionsContainer,
+        scoreDisplay
+    };
+
+    const missingElements = Object.entries(requiredElements)
+        .filter(([name, element]) => !element)
+        .map(([name]) => name);
+
+    if (missingElements.length > 0) {
+        console.error('Missing HTML elements:', missingElements);
+        alert('Some HTML elements are missing. Please check your index.html.');
+        return;
+    }
+
+    // GAME SETTINGS
     const TOTAL_QUESTIONS = 10;
 
     const allTypes = [
@@ -42,18 +70,20 @@ document.addEventListener('DOMContentLoaded', () => {
     let correctAnswers = 0;
     let correctType = '';
     let usedPokemon = [];
+    let isAnswered = false;
+    let loading = false;
 
     // SCREEN NAVIGATION
-
     function showScreen(screen) {
         [welcomeView, introView, quizView, resultsView].forEach(view => {
             view.hidden = true;
         });
 
         screen.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo(0, 0);
     }
 
+    // BUTTON NAVIGATION
     startButton.addEventListener('click', () => {
         showScreen(introView);
     });
@@ -66,13 +96,13 @@ document.addEventListener('DOMContentLoaded', () => {
         startGame();
     });
 
-    // GAME START
-
+    // START GAME
     function startGame() {
         score = 0;
         currentQuestion = 0;
         correctAnswers = 0;
         usedPokemon = [];
+        isAnswered = false;
 
         scoreDisplay.textContent = '00';
 
@@ -81,7 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // RANDOM POKEMON
-
     function getRandomPokemonId() {
         let id;
 
@@ -90,24 +119,28 @@ document.addEventListener('DOMContentLoaded', () => {
         } while (usedPokemon.includes(id));
 
         usedPokemon.push(id);
-
         return id;
     }
 
     // FETCH POKEMON
-
     async function fetchPokemon() {
+
+        if (loading) return;
 
         if (currentQuestion >= TOTAL_QUESTIONS) {
             showResults();
             return;
         }
 
+        loading = true;
+        isAnswered = false;
         currentQuestion++;
 
         feedback.textContent = '';
         nextButton.hidden = true;
-        optionsContainer.innerHTML = '<p class="loading">SEARCHING THE POKÉDEX...</p>';
+
+        optionsContainer.innerHTML =
+            '<p class="loading">SEARCHING THE POKÉDEX...</p>';
 
         pokemonName.textContent = 'LOADING...';
         pokemonImg.style.opacity = '0';
@@ -117,13 +150,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const randomId = getRandomPokemonId();
 
         try {
-
             const response = await fetch(
                 `https://pokeapi.co/api/v2/pokemon/${randomId}`
             );
 
             if (!response.ok) {
-                throw new Error('Pokémon could not be found.');
+                throw new Error('Could not load Pokémon.');
             }
 
             const data = await response.json();
@@ -134,9 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             correctType = data.types[0].type.name;
 
-            pokemonImg.src = artwork || '';
-            pokemonImg.alt = data.name;
-
             pokemonImg.onload = () => {
                 pokemonImg.style.opacity = '1';
             };
@@ -145,16 +174,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 pokemonImg.style.opacity = '1';
             };
 
-            pokemonName.textContent = data.name.toUpperCase();
+            pokemonImg.src = artwork || '';
+            pokemonImg.alt = data.name;
 
-            pokemonId.textContent =
-                '#' + String(data.id).padStart(3, '0');
+            if (pokemonId) {
+                pokemonId.textContent =
+                    '#' + String(data.id).padStart(3, '0');
+            }
+
+            pokemonName.textContent = data.name.toUpperCase();
 
             setupOptions(correctType);
 
         } catch (error) {
-
             console.error(error);
+
+            currentQuestion--;
 
             optionsContainer.innerHTML = `
                 <p class="loading">
@@ -163,46 +198,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 </p>
             `;
 
-            const retryButton = document.getElementById('retry-btn');
+            document.getElementById('retry-btn')
+                .addEventListener('click', fetchPokemon);
 
-            retryButton.addEventListener('click', () => {
-                currentQuestion--;
-                fetchPokemon();
-            });
+        } finally {
+            loading = false;
         }
     }
 
-    // UPDATE PROGRESS
-
+    // PROGRESS
     function updateProgress() {
+        const percentage =
+            (currentQuestion / TOTAL_QUESTIONS) * 100;
+
         questionNumber.textContent =
             String(currentQuestion).padStart(2, '0');
 
-        const percentage = (currentQuestion / TOTAL_QUESTIONS) * 100;
-
         progressBar.style.width = percentage + '%';
-        progressLabel.textContent = Math.round(percentage) + '% COMPLETE';
+        progressLabel.textContent =
+            Math.round(percentage) + '% COMPLETE';
     }
 
-    // SHUFFLE ARRAY
-
+    // SHUFFLE
     function shuffle(array) {
-        const shuffled = [...array];
+        const result = [...array];
 
-        for (let i = shuffled.length - 1; i > 0; i--) {
+        for (let i = result.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-
-            [shuffled[i], shuffled[j]] =
-                [shuffled[j], shuffled[i]];
+            [result[i], result[j]] = [result[j], result[i]];
         }
 
-        return shuffled;
+        return result;
     }
 
-    // SETUP ANSWER OPTIONS
-
+    // ANSWER OPTIONS
     function setupOptions(correct) {
-
         optionsContainer.innerHTML = '';
 
         let choices = [correct];
@@ -212,11 +242,9 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         choices.push(...otherTypes.slice(0, 3));
-
         choices = shuffle(choices);
 
         choices.forEach(type => {
-
             const button = document.createElement('button');
 
             button.textContent = type.toUpperCase();
@@ -231,13 +259,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // CHECK ANSWER
-
     function checkAnswer(selected, correct) {
+        if (isAnswered) return;
 
-        const buttons = optionsContainer.querySelectorAll('button');
+        isAnswered = true;
+
+        const buttons =
+            optionsContainer.querySelectorAll('button');
 
         buttons.forEach(button => {
-
             button.disabled = true;
 
             if (button.dataset.type === correct) {
@@ -253,18 +283,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (selected === correct) {
-
             score++;
             correctAnswers++;
 
             scoreDisplay.textContent =
                 String(score).padStart(2, '0');
 
-            feedback.textContent = '✳ CORRECT! GREAT JOB, TRAINER.';
+            feedback.textContent =
+                '✳ CORRECT! GREAT JOB, TRAINER.';
+
             feedback.style.color = '#85896b';
 
         } else {
-
             feedback.textContent =
                 `NOT QUITE! THE ANSWER WAS ${correct.toUpperCase()}.`;
 
@@ -273,26 +303,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         nextButton.hidden = false;
 
-        if (currentQuestion === TOTAL_QUESTIONS) {
-            nextButton.querySelector('span').textContent =
-                'VIEW YOUR RESULTS';
-        } else {
-            nextButton.querySelector('span').textContent =
-                'NEXT POKÉMON';
+        const nextText = nextButton.querySelector('span');
+
+        if (nextText) {
+            nextText.textContent =
+                currentQuestion === TOTAL_QUESTIONS
+                    ? 'VIEW YOUR RESULTS'
+                    : 'NEXT POKÉMON';
         }
     }
 
     // NEXT POKEMON
-
     nextButton.addEventListener('click', () => {
-        nextButton.querySelector('span').textContent = 'NEXT POKÉMON';
+        if (!isAnswered) return;
         fetchPokemon();
     });
 
-    // FINAL RESULTS
-
+    // RESULTS
     function showResults() {
-
         showScreen(resultsView);
 
         const percentage = Math.round(
