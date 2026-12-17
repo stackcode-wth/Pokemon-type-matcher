@@ -1,52 +1,243 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>POKEMON TYPE MATCHER</title>
+    <meta name="theme-color" content="#f2ebdd">
+    <title>Pokédex — Type Challenge</title>
 
-<link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js" defer></script>
 </head>
 <body>
 
-    <!--homepage-->
-    <div id="homepage-view" class="container">
-        <div class="start-graphic"></div>
-    <div class="welcome-header">
-        <h1>WELCOME TO POKÉDEX</h1>
-        <p>Small quiz for Pokémon Type</p>
-    </div>
-    
-    <div class="start-graphic">
-        <img src="pokemonball2.webp" alt="Pokéball Quiz">
-    </div>
+    <main class="app">
 
-    <button id="start-game-btn" class="start-btn">LET'S START THE GAME</button>
-</div>
+        <header class="topbar">
+            <a href="#" class="brand">POKÉDEX<span>®</span></a>
+            <span class="topbar-label">FIELD EDITION / 2026</span>
+            <span class="topbar-number">NO. 001—150</span>
+        </header>
 
-<!--game page-->
-<div id="quiz-view" class="container" style="display: none;">
-    <div class = "game-container" >
-        <h1> What's My Type?</h1>
-        <div class ="score-card "> SCORE : <span id = "score"> 0 </span></div>
+        <!-- WELCOME SCREEN -->
+        <section id="welcome-view" class="screen welcome-screen">
 
-        <div class=" pokemon-card">
-           <img id="pokemon-img" src="" alt="Guess the Pokémon">
-            <div id="pokemon-name"> CHARIZARD </div>
+            <div class="side-note">THE TRAINER'S FIELD GUIDE</div>
 
-            <div id="options-container" class="options-grid">
-                
+            <div class="welcome-content">
+                <div class="eyebrow">
+                    <span class="red-dot"></span>
+                    YOUR ADVENTURE STARTS HERE
+                </div>
+
+                <h1>WELCOME,<br><span>TRAINER!</span></h1>
+
+                <p class="welcome-description">
+                    Think you know your Pokémon?
+                    It's time to put that knowledge to the test.
+                </p>
+
+                <div class="hero-art">
+                    <div class="art-circle"></div>
+                    <div class="art-label art-label-left">CATCH<br>THEM ALL.</div>
+                    <img src="pokemonball2.webp" alt="Pokéball" class="pokeball">
+                    <div class="art-label art-label-right">EST.<br>1996</div>
+                    <span class="art-star star-one">✳</span>
+                    <span class="art-star star-two">✳</span>
+                </div>
+
+                <button id="start-game-btn" class="primary-btn">
+                    <span>LET'S START THE GAME</span>
+                    <span class="btn-arrow">↗</span>
+                </button>
+
+                <div class="welcome-footer">
+                    <span>01 / 04</span>
+                    <span>PREPARE YOURSELF, TRAINER.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTRO SCREEN -->
+        <section id="intro-view" class="screen intro-screen" hidden>
+
+            <div class="section-meta">
+                <span>FIELD GUIDE / INSTRUCTIONS</span>
+                <span>02 — 04</span>
             </div>
 
-            <p id = "feedback"></p>
-            <button id="next-btn" style="display:none ;"> Next Pokemon </button>
+            <div class="intro-content">
+                <span class="eyebrow">BEFORE YOU BEGIN</span>
 
-    </div>
-    </div>
+                <h2>HOW WELL DO<br>YOU KNOW YOUR<br><span>POKÉMON?</span></h2>
 
-<script src="script.js"></script>
+                <p class="intro-description">
+                    Every Pokémon has a type. Fire, Water, Grass
+                    and many more. Your mission is simple:
+                    identify the correct type.
+                </p>
 
-    
+                <div class="rules">
+                    <div class="rule">
+                        <span class="rule-number">01</span>
+                        <div>
+                            <h3>LOOK CLOSELY</h3>
+                            <p>A Pokémon will appear on your screen.</p>
+                        </div>
+                    </div>
+
+                    <div class="rule">
+                        <span class="rule-number">02</span>
+                        <div>
+                            <h3>PICK YOUR TYPE</h3>
+                            <p>Choose from four possible answers.</p>
+                        </div>
+                    </div>
+
+                    <div class="rule">
+                        <span class="rule-number">03</span>
+                        <div>
+                            <h3>COLLECT POINTS</h3>
+                            <p>Get it right and increase your score.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="begin-quiz-btn" class="primary-btn">
+                    <span>I'M READY, LET'S GO!</span>
+                    <span class="btn-arrow">↗</span>
+                </button>
+            </div>
+
+            <div class="intro-decoration">GOTTA KNOW<br>YOUR TYPE.</div>
+        </section>
+
+        <!-- QUIZ SCREEN -->
+        <section id="quiz-view" class="screen quiz-screen" hidden>
+
+            <div class="section-meta">
+                <span>POKÉDEX / TYPE IDENTIFICATION</span>
+                <span>03 — 04</span>
+            </div>
+
+            <div class="quiz-header">
+                <div>
+                    <span class="eyebrow">THE CHALLENGE</span>
+                    <h2>NAME THAT TYPE<span>.</span></h2>
+                </div>
+
+                <div class="score-box">
+                    <span>SCORE</span>
+                    <strong id="score">00</strong>
+                </div>
+            </div>
+
+            <div class="progress-info">
+                <span>POKÉMON <strong id="question-number">01</strong> / 10</span>
+                <span id="progress-label">10% COMPLETE</span>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div class="pokemon-card">
+
+                <div class="pokemon-image-area">
+                    <span class="image-corner top-left">IDENTIFICATION</span>
+                    <span class="image-corner top-right" id="pokemon-id">#001</span>
+
+                    <div class="image-background"></div>
+
+                    <img id="pokemon-img" src="" alt="Guess the Pokémon">
+
+                    <span class="image-caption">WHO'S THIS POKÉMON?</span>
+                </div>
+
+                <div class="pokemon-details">
+                    <span class="detail-label">SPECIMEN NAME</span>
+                    <h3 id="pokemon-name">LOADING...</h3>
+                </div>
+
+                <div class="answer-heading">
+                    <span>SELECT THE CORRECT TYPE</span>
+                    <span>CHOOSE ONE ↘</span>
+                </div>
+
+                <div id="options-container" class="options-grid"></div>
+
+                <p id="feedback" aria-live="polite"></p>
+
+                <button id="next-btn" class="primary-btn" hidden>
+                    <span>NEXT POKÉMON</span>
+                    <span class="btn-arrow">↗</span>
+                </button>
+
+            </div>
+
+            <div class="quiz-footer">
+                <span>POKÉMON TYPE CHALLENGE</span>
+                <span>STAY CURIOUS. KEEP EXPLORING.</span>
+            </div>
+        </section>
+
+        <!-- RESULTS SCREEN -->
+        <section id="results-view" class="screen results-screen" hidden>
+
+            <div class="section-meta">
+                <span>FIELD GUIDE / FINAL RECORD</span>
+                <span>04 — 04</span>
+            </div>
+
+            <div class="results-content">
+                <span class="eyebrow">CHALLENGE COMPLETED</span>
+
+                <div class="result-stamp">FIELD<br>REPORT</div>
+
+                <h2>WELL PLAYED,<br><span>TRAINER!</span></h2>
+
+                <p class="result-description" id="result-message">
+                    Your Pokémon journey has come to an end.
+                </p>
+
+                <div class="final-score-card">
+                    <span>YOUR FINAL SCORE</span>
+                    <strong id="final-score">00 / 10</strong>
+                    <div class="result-divider"></div>
+                    <div class="result-stats">
+                        <div>
+                            <span>CORRECT</span>
+                            <strong id="correct-count">00</strong>
+                        </div>
+                        <div>
+                            <span>ACCURACY</span>
+                            <strong id="accuracy">00%</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="restart-btn" class="primary-btn">
+                    <span>PLAY AGAIN</span>
+                    <span class="btn-arrow">↗</span>
+                </button>
+            </div>
+
+            <div class="results-footer">
+                END OF REPORT / SEE YOU AGAIN, TRAINER.
+            </div>
+        </section>
+
+        <footer class="global-footer">
+            <span>AN UNOFFICIAL POKÉMON FAN PROJECT</span>
+            <span>MADE FOR TRAINERS, EVERYWHERE. ✳</span>
+        </footer>
+
+    </main>
+
 </body>
 </html>
